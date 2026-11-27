@@ -1,48 +1,52 @@
-export type TabName = 'trilha' | 'desafios' | 'conquistas' | 'perfil' | 'liga';
+export type QuestionType = 'multiple_choice' | 'math' | 'true_false';
 
 export interface Question {
   id: string;
-  question: string;
+  type: QuestionType;
+  prompt: string;
   options: string[];
   correctIndex: number;
   explanation: string;
 }
 
-export interface MapNode {
+export interface Lesson {
   id: string;
-  number: number;
   title: string;
-  subtitle: string;
+  icon: string;
   xpReward: number;
-  coinsReward: number;
-  islandLabel?: string;
-  offsetX: number; // Deslocamento horizontal para formar o caminho sinuoso no mapa
+  coinReward: number;
   questions: Question[];
 }
 
-export interface WeeklyTask {
+export interface Unit {
   id: string;
   title: string;
-  current: number;
-  target: number;
-  rewardCoins: number;
-  rewardXp: number;
+  description: string;
+  color: string;
+  lessons: Lesson[];
+}
+
+export interface DailyChallenge {
+  id: string;
+  title: string;
+  description: string;
+  coinReward: number;
+  xpReward: number;
+  completed: boolean;
 }
 
 export interface Achievement {
   id: string;
   title: string;
   description: string;
-  points: number;
   icon: string;
-  unlocked: boolean;
+  requiredXp: number;
 }
 
-export interface LeagueMember {
+export interface LeaguePlayer {
   id: string;
-  rank: number;
   name: string;
+  avatar: string;
   xp: number;
-  trend: 'up' | 'same' | 'down';
   isUser?: boolean;
 }

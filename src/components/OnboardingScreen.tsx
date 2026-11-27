@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
+  Animated,
   StyleSheet,
-  Platform,
+  SafeAreaView,
 } from 'react-native';
 import { SharkMascot } from './SharkMascot';
 
@@ -13,31 +13,83 @@ interface OnboardingScreenProps {
   onStart: () => void;
 }
 
-/**
- * Tela 1 do wireframe: "TubaGrana onboarding/Home"
- * Balão "Aprenda e conquiste!", mascote tubarão de terno e botão "Iniciar"
- */
 export function OnboardingScreen({ onStart }: OnboardingScreenProps) {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(28)).current;
+  const btnScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [fadeAnim, slideAnim]);
+
+  const handlePressIn = () => {
+    Animated.spring(btnScale, { toValue: 0.95, useNativeDriver: true }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(btnScale, { toValue: 1, useNativeDriver: true }).start();
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.brandTitle}>TubaGrana</Text>
-        <Text style={styles.brandSubtitle}>Educação Financeira Gamificada</Text>
-
-        <View style={styles.mascotStage}>
-          <SharkMascot mood="cool" speech="Aprenda e conquiste!" size="lg" />
+      <Animated.View
+        style={[
+          styles.content,
+          { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>🌊 EDUCAÇÃO FINANCEIRA GAMIFICADA</Text>
         </View>
 
-        <View style={styles.highlights}>
-          <Text style={styles.highlightItem}>🧭 Trilhas rápidas em mapa interativo</Text>
-          <Text style={styles.highlightItem}>🪙 Ganhe TubaCoins acertando quizzes</Text>
-          <Text style={styles.highlightItem}>🏆 Suba na Liga Tubarão toda semana</Text>
+        <Text style={styles.brandTitle}>
+          Tuba<Text style={styles.brandHighlight}>Grana</Text>
+        </Text>
+        <Text style={styles.subtitle}>
+          Domine seu dinheiro em lições rápidas de 3 minutos, ganhe TubaCoins e suba de liga!
+        </Text>
+
+        <View style={styles.mascotBox}>
+          <SharkMascot
+            mood="cool"
+            size="lg"
+            speech="Bora fazer seu dinheiro trabalhar por você!"
+          />
         </View>
 
-        <TouchableOpacity style={styles.startButton} onPress={onStart} activeOpacity={0.85}>
-          <Text style={styles.startButtonText}>Iniciar</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={styles.featuresCard}>
+          <View style={styles.featureRow}>
+            <Text style={styles.featureIcon}>🎯</Text>
+            <Text style={styles.featureText}>Trilhas práticas de orçamento, reserva e juros</Text>
+          </View>
+          <View style={styles.featureRow}>
+            <Text style={styles.featureIcon}>🔥</Text>
+            <Text style={styles.featureText}>Ofensiva diária, loja de itens e ranking semanal</Text>
+          </View>
+        </View>
+
+        <Animated.View style={{ width: '100%', transform: [{ scale: btnScale }] }}>
+          <Pressable
+            onPress={onStart}
+            onPressIn={handlePressIn}
+            onPressOut={handlePressOut}
+            style={styles.primaryButton}
+          >
+            <Text style={styles.primaryButtonText}>COMEÇAR JORNADA 🚀</Text>
+          </Pressable>
+        </Animated.View>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -46,75 +98,98 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#E0F2FE',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    ...(Platform.OS === 'web' ? { minHeight: '100vh' as any } : {}),
   },
-  card: {
+  content: {
+    flex: 1,
+    maxWidth: 460,
     width: '100%',
-    maxWidth: 420,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderWidth: 3,
-    borderColor: '#0F172A',
-    padding: 28,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 24,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 0,
-    elevation: 6,
+  },
+  badge: {
+    backgroundColor: '#0284C7',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#0F172A',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 11,
+    letterSpacing: 0.6,
   },
   brandTitle: {
-    fontSize: 34,
+    fontSize: 42,
     fontWeight: '900',
     color: '#0F172A',
-    letterSpacing: -0.5,
+    letterSpacing: -1,
+    marginTop: 6,
   },
-  brandSubtitle: {
-    fontSize: 14,
-    fontWeight: '700',
+  brandHighlight: {
     color: '#0284C7',
-    marginTop: 2,
-    marginBottom: 24,
   },
-  mascotStage: {
-    marginVertical: 16,
+  subtitle: {
+    fontSize: 15,
+    color: '#334155',
+    textAlign: 'center',
+    fontWeight: '600',
+    lineHeight: 21,
+    paddingHorizontal: 8,
   },
-  highlights: {
+  mascotBox: {
+    marginVertical: 8,
+  },
+  featuresCard: {
     width: '100%',
-    backgroundColor: '#F0F9FF',
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#BAE6FD',
-    padding: 14,
-    gap: 8,
-    marginTop: 12,
-    marginBottom: 24,
-  },
-  highlightItem: {
-    color: '#0F172A',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  startButton: {
-    width: '100%',
-    backgroundColor: '#38BDF8',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
     borderWidth: 3,
     borderColor: '#0F172A',
-    borderRadius: 999,
-    paddingVertical: 15,
-    alignItems: 'center',
+    padding: 16,
+    gap: 12,
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     shadowRadius: 0,
-    elevation: 4,
+    elevation: 3,
   },
-  startButtonText: {
-    color: '#0F172A',
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  featureIcon: {
     fontSize: 20,
+  },
+  featureText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1E293B',
+  },
+  primaryButton: {
+    width: '100%',
+    backgroundColor: '#22C55E',
+    borderWidth: 3,
+    borderColor: '#0F172A',
+    borderRadius: 18,
+    paddingVertical: 16,
+    alignItems: 'center',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 0,
+    elevation: 5,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
     fontWeight: '900',
+    fontSize: 17,
+    letterSpacing: 0.5,
   },
 });
